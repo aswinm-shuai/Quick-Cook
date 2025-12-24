@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickCook - Resep Masakan Cepat & Praktis</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.0/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --primary-color: #5D8736;
+            --primary-dark: #4a6b2b;
+            --primary-light: #7da950;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background-color: var(--primary-color) !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+        }
+
+        .search-box {
+            max-width: 600px;
+            margin: 30px auto;
+        }
+
+        .recipe-card {
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            height: 100%;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+
+        .recipe-card img {
+            height: 200px;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .recipe-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .character-card {
+            border: 3px solid transparent;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .character-card:hover {
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+        }
+
+        .character-card.selected {
+            border-color: var(--primary-color);
+            background-color: #f0f8e8;
+        }
+
+        .character-icon {
+            font-size: 80px;
+            margin-bottom: 15px;
+        }
+
+        .step-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .step-card.active {
+            border: 3px solid var(--primary-color);
+            background-color: #f0f8e8;
+        }
+
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .chatbot-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            font-size: 28px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+
+        .chatbot-window {
+            display: none;
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            flex-direction: column;
+        }
+
+        .chatbot-window.open {
+            display: flex;
+        }
+
+        .chat-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 15px;
+            border-radius: 15px 15px 0 0;
+            font-weight: bold;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f8f9fa;
+        }
+
+        .chat-message {
+            margin-bottom: 10px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+
+        .chat-message.user {
+            background: var(--primary-color);
+            color: white;
+            margin-left: auto;
+        }
+
+        .chat-message.bot {
+            background: white;
+            border: 1px solid #ddd;
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+        }
+
+        .ingredient-tag {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin: 5px;
+        }
+
+        .modal-header {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .favorite-btn {
+            color: #ccc;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        .favorite-btn.active {
+            color: red;
+        }
+
+        .filter-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .chatbot-window {
+                width: 90%;
+                right: 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark" id="mainNav" style="display: none;">
+    <div class="container">
+        <a class="navbar-brand" href="#" onclick="event.preventDefault(); showPage('home');">
+            <i class="bi bi-egg-fried"></i> QuickCook
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="event.preventDefault(); showPage('home');">Beranda</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="event.preventDefault(); showPage('explore');">Eksplorasi</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="event.preventDefault(); showPage('favorites');">Favorit</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="event.preventDefault(); showPage('profile');">Profil</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="event.preventDefault(); logout();">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Login Page -->
+<div id="loginPage" class="page active">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-body p-5">
+                        <h2 class="text-center mb-4" style="color: var(--primary-color)">
+                            <i class="bi bi-egg-fried"></i> QuickCook
+                        </h2>
+                        <h4 class="text-center mb-4">Masuk ke Akun</h4>
+                        <form id="loginForm">
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="loginEmail" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Password</label>
+                                <input type="password" class="form-control" id="loginPassword" required>
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="rememberMe">
+                                <label class="form-check-label" for="rememberMe">Ingat Saya</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 mb-3">Masuk</button>
+                            <div class="text-center">
+                                <a href="#" onclick="event.preventDefault(); showPage('register');">Belum punya akun? Daftar</a>
+                                <br>
+                                <a href="#" onclick="event.preventDefault(); alert('Silakan hubungi admin untuk reset password')">Lupa Password?</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Register Page -->
+<div id="registerPage" class="page">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-body p-5">
+                        <h4 class="text-center mb-4">Daftar Akun Baru</h4>
+                        <form id="registerForm">
+                            <div class="mb-3">
+                                <label class="form-label">Nama Lengkap</label>
+                                <input type="text" class="form-control" id="regName" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="regEmail" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Password (min. 6 karakter)</label>
+                                <input type="password" class="form-control" id="regPassword" required minlength="6">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Konfirmasi Password</label>
+                                <input type="password" class="form-control" id="regConfirmPassword" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 mb-3">Daftar</button>
+                            <div class="text-center">
+                                <a href="#" onclick="event.preventDefault(); showPage('login');">Sudah punya akun? Masuk</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Character Selection Page -->
+<div id="characterPage" class="page">
+    <div class="container mt-5">
+        <h2 class="text-center mb-4">Pilih Karakter Pemandu Anda</h2>
+        <p class="text-center text-muted mb-5">Karakter ini akan memandu Anda saat memasak</p>
+        <div class="row justify-content-center">
+            <div class="col-md-4 mb-4">
+                <div class="character-card" data-character="chef-male">
+                    <div class="character-icon">👨‍🍳</div>
+                    <h4>Chef Profesional</h4>
+                    <p class="text-muted">Gaya formal dan terstruktur</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="character-card" data-character="chef-female">
+                    <div class="character-icon">👩‍🍳</div>
+                    <h4>Chef Ramah</h4>
+                    <p class="text-muted">Gaya hangat dan mudah dipahami</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="character-card" data-character="chef-casual">
+                    <div class="character-icon">🧑‍🍳</div>
+                    <h4>Chef Santai</h4>
+                    <p class="text-muted">Gaya kasual dan ringan</p>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <button class="btn btn-primary btn-lg" id="completeCharacterBtn">Lanjutkan</button>
+        </div>
+    </div>
+</div>
+
+<!-- Home Page -->
+<div id="homePage" class="page">
+    <div class="hero-section">
+        <div class="container">
+            <h1 class="display-4 mb-4">Masak Enak dengan Bahan Seadanya</h1>
+            <p class="lead mb-4">Cari resep berdasarkan bahan yang kamu punya</p>
+            <div class="search-box">
+                <div class="input-group mb-3">
+                    <input type="text" class="form-control form-control-lg" id="ingredientInput" 
+                           placeholder="Masukkan bahan yang kamu punya... (misal: ayam, bawang, tomat)">
+                    <button class="btn btn-light btn-lg" id="searchIngredientsBtn">
+                        <i class="bi bi-search"></i> Cari Resep
+                    </button>
+                </div>
+                <div id="ingredientTags"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-5">
+        <h3 class="mb-4">Resep Populer</h3>
+        <div class="row" id="popularRecipes"></div>
+    </div>
+</div>
+
+<!-- Explore Page -->
+<div id="explorePage" class="page">
+    <div class="container mt-5">
+        <h2 class="mb-4">Eksplorasi Resep</h2>
+        
+        <div class="filter-section">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Kategori</label>
+                    <select class="form-select" id="filterCategory" onchange="applyFilters()">
+                        <option value="">Semua Kategori</option>
+                        <option value="sarapan">Sarapan</option>
+                        <option value="makan-siang">Makan Siang</option>
+                        <option value="makan-malam">Makan Malam</option>
+                        <option value="camilan">Camilan</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Waktu Memasak</label>
+                    <select class="form-select" id="filterTime" onchange="applyFilters()">
+                        <option value="">Semua Durasi</option>
+                        <option value="quick">Cepat (&lt; 30 menit)</option>
+                        <option value="medium">Sedang (30-60 menit)</option>
+                        <option value="long">Lama (&gt; 60 menit)</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Kesulitan</label>
+                    <select class="form-select" id="filterDifficulty" onchange="applyFilters()">
+                        <option value="">Semua Level</option>
+                        <option value="mudah">Mudah</option>
+                        <option value="sedang">Sedang</option>
+                        <option value="sulit">Sulit</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Negara</label>
+                    <select class="form-select" id="filterCountry" onchange="applyFilters()">
+                        <option value="">Semua Negara</option>
+                        <option value="indonesia">Indonesia</option>
+                        <option value="italia">Italia</option>
+                        <option value="jepang">Jepang</option>
+                        <option value="korea">Korea</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row" id="exploreRecipes"></div>
+    </div>
+</div>
+
+<!-- Recipe Detail Modal -->
+<div class="modal fade" id="recipeModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="recipeTitle"></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="recipeDetail"></div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+                <button class="btn btn-primary" id="startCookingBtn">
+                    <i class="bi bi-play-circle"></i> Mulai Memasak
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cooking Mode Page -->
+<div id="cookingPage" class="page">
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-body">
+                        <h3 id="cookingRecipeTitle"></h3>
+                        <div id="cookingSteps"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow sticky-top" style="top: 20px;">
+                    <div class="card-body text-center">
+                        <div id="characterGuide" style="font-size: 100px;">👨‍🍳</div>
+                        <h5 id="characterMessage" class="mt-3"></h5>
+                        <div id="timerDisplay" class="mt-3 h4"></div>
+                        <button class="btn btn-primary mt-3" id="nextStepBtn">
+                            <i class="bi bi-arrow-right"></i> Langkah Berikutnya
+                        </button>
+                        <button class="btn btn-outline-secondary mt-2" id="exitCookingBtn">
+                            Keluar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Favorites Page -->
+<div id="favoritesPage" class="page">
+    <div class="container mt-5">
+        <h2 class="mb-4">Resep Favorit Saya</h2>
+        <div class="row" id="favoriteRecipes"></div>
+    </div>
+</div>
+
+<!-- Profile Page -->
+<div id="profilePage" class="page">
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card shadow">
+                    <div class="card-body text-center">
+                        <div style="font-size: 80px;">👤</div>
+                        <h4 class="mt-3" id="profileName"></h4>
+                        <p class="text-muted" id="profileEmail"></p>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                            Edit Profil
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-body">
+                        <h5 class="mb-3">Preferensi Memasak</h5>
+                        <form id="preferenceForm">
+                            <div class="mb-3">
+                                <label class="form-label">Level Kemampuan</label>
+                                <select class="form-select" id="skillLevel">
+                                    <option value="pemula">Pemula</option>
+                                    <option value="menengah">Menengah</option>
+                                    <option value="ahli">Ahli</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Preferensi Diet</label>
+                                <select class="form-select" id="dietPreference">
+                                    <option value="normal">Normal</option>
+                                    <option value="vegetarian">Vegetarian</option>
+                                    <option value="rendah-gula">Rendah Gula</option>
+                                    <option value="rendah-lemak">Rendah Lemak</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Karakter Pemandu</label>
+                                <select class="form-select" id="profileCharacter">
+                                    <option value="chef-male">Chef Profesional 👨‍🍳</option>
+                                    <option value="chef-female">Chef Ramah 👩‍🍳</option>
+                                    <option value="chef-casual">Chef Santai 🧑‍🍳</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Simpan Preferensi</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card shadow mt-4">
+                    <div class="card-body">
+                        <h5 class="mb-3">Riwayat Memasak</h5>
+                        <div id="cookingHistory"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Profil</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editProfileForm">
+                    <div class="mb-3">
+                        <label class="form-label">Nama Lengkap</label>
+                        <input type="text" class="form-control" id="editName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="editEmail" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chatbot -->
+<div class="chatbot-container">
+    <button class="chatbot-button" id="toggleChatBtn">
+        <i class="bi bi-chat-dots"></i>
+    </button>
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chat-header">
+            <i class="bi bi-robot"></i> Asisten QuickCook
+            <button class="btn-close btn-close-white float-end" id="closeChatBtn" style="font-size: 0.8rem;"></button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-message bot">
+                Halo! Saya asisten QuickCook. Ada yang bisa saya bantu?
+            </div>
+        </div>
+        <div class="chat-input-container">
+            <input type="text" class="form-control" id="chatInput" placeholder="Tanya sesuatu...">
+            <button class="btn btn-primary" id="sendChatBtn">
+                <i class="bi bi-send"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+const recipes = [
+    {
+        id: 1,
+        name: "Nasi Goreng Spesial",
+        category: "makan-siang",
+        time: 20,
+        difficulty: "mudah",
+        country: "indonesia",
+        image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400",
+        ingredients: ["nasi", "telur", "bawang", "kecap", "ayam"],
+        steps: [
+            "Panaskan minyak di wajan",
+            "Tumis bawang hingga harum",
+            "Masukkan telur, orak-arik",
+            "Tambahkan nasi dan kecap",
+            "Aduk rata dan sajikan"
+        ],
+        nutrition: {calories: 450, protein: 15, carbs: 60, fat: 15}
+    },
+    {
+        id: 2,
+        name: "Spaghetti Aglio Olio",
+        category: "makan-malam",
+        time: 25,
+        difficulty: "sedang",
+        country: "italia",
+        image: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400",
+        ingredients: ["spaghetti", "bawang-putih", "cabai", "minyak-zaitun", "peterseli"],
+        steps: [
+            "Rebus spaghetti hingga al dente",
+            "Tumis bawang putih dengan minyak zaitun",
+            "Tambahkan cabai dan peterseli",
+            "Masukkan spaghetti, aduk rata",
+            "Sajikan dengan keju parmesan"
+        ],
+        nutrition: {calories: 520, protein: 12, carbs: 70, fat: 20}
+    },
+    {
+        id: 3,
+        name: "Ayam Teriyaki",
+        category: "makan-siang",
+        time: 35,
+        difficulty: "sedang",
+        country: "jepang",
+        image: "https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=400",
+        ingredients: ["ayam", "kecap-asin", "mirin", "gula", "bawang-putih"],
+        steps: [
+            "Potong ayam sesuai selera",
+            "Marinasi ayam dengan saus teriyaki",
+            "Panaskan wajan dengan sedikit minyak",
+            "Masak ayam hingga matang kecokelatan",
+            "Sajikan dengan nasi dan sayuran"
+        ],
+        nutrition: {calories: 380, protein: 35, carbs: 25, fat: 12}
+    },
+    {
+        id: 4,
+        name: "Pancake Pisang",
+        category: "sarapan",
+        time: 15,
+        difficulty: "mudah",
+        country: "indonesia",
+        image: "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400",
+        ingredients: ["pisang", "telur", "tepung", "susu", "gula"],
+        steps: [
+            "Haluskan pisang dengan garpu",
+            "Campurkan semua bahan",
+            "Panaskan teflon dengan sedikit mentega",
+            "Tuang adonan, tunggu hingga matang",
+            "Sajikan dengan madu atau sirup"
+        ],
+        nutrition: {calories: 280, protein: 8, carbs: 45, fat: 8}
+    },
+    {
+        id: 5,
+        name: "Mie Goreng Jawa",
+        category: "makan-siang",
+        time: 20,
+        difficulty: "mudah",
+        country: "indonesia",
+        image: "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=400",
+        ingredients: ["mie", "sayuran", "telur", "kecap-manis", "bawang"],
+        steps: [
+            "Rebus mie hingga matang",
+            "Tumis bumbu dan sayuran",
+            "Masukkan mie dan kecap manis",
+            "Tambahkan telur, aduk rata",
+            "Sajikan selagi hangat"
+        ],
+        nutrition: {calories: 420, protein: 14, carbs: 65, fat: 13}
+    },
+    {
+        id: 6,
+        name: "Sandwich Telur",
+        category: "sarapan",
+        time: 10,
+        difficulty: "mudah",
+        country: "indonesia",
+        image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400",
+        ingredients: ["roti-tawar", "telur", "mentega", "keju", "sayuran"],
+        steps: [
+            "Goreng telur sesuai selera",
+            "Panggang roti dengan mentega",
+            "Susun telur, keju, dan sayuran",
+            "Tutup dengan roti lainnya",
+            "Potong dan sajikan"
+        ],
+        nutrition: {calories: 320, protein: 16, carbs: 35, fat: 14}
+    }
+];
+
+let currentUser = null;
+let currentRecipe = null;
+let currentStep = 0;
+let selectedIngredients = [];
+let filteredRecipes = [...recipes];
+let selectedCharacter = null;
+
+const memoryStorage = {};
+
+const storage = {
+    get: function(key) {
+        return memoryStorage[key] || null;
+    },
+    set: function(key, value) {
+        memoryStorage[key] = value;
+    },
+    remove: function(key) {
+        delete memoryStorage[key];
+    }
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    checkAuth();
+    setupEventListeners();
+});
+
+function setupEventListeners() {
+    const loginForm = document.getElementById('loginForm');
+    if (loginForm) {
+        loginForm.addEventListener('submit', handleLogin);
+    }
+    
+    const registerForm = document.getElementById('registerForm');
+    if (registerForm) {
+        registerForm.addEventListener('submit', handleRegister);
+    }
+    
+    const preferenceForm = document.getElementById('preferenceForm');
+    if (preferenceForm) {
+        preferenceForm.addEventListener('submit', savePreferences);
+    }
+    
+    const editProfileForm = document.getElementById('editProfileForm');
+    if (editProfileForm) {
+        editProfileForm.addEventListener('submit', updateProfile);
+    }
+    
+    setupCharacterCards();
+    setupSearchButton();
+    setupChatbot();
+}
+
+function setupCharacterCards() {
+    const characterCards = document.querySelectorAll('.character-card');
+    characterCards.forEach(card => {
+        card.addEventListener('click', function() {
+            selectCharacter(this.getAttribute('data-character'), this);
+        });
+    });
+    
+    const completeBtn = document.getElementById('completeCharacterBtn');
+    if (completeBtn) {
+        completeBtn.onclick = completeCharacterSelection;
+    }
+}
+
+function setupSearchButton() {
+    const searchBtn = document.getElementById('searchIngredientsBtn');
+    if (searchBtn) {
+        searchBtn.onclick = searchByIngredients;
+    }
+    
+    const ingredientInput = document.getElementById('ingredientInput');
+    if (ingredientInput) {
+        ingredientInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchByIngredients();
+            }
+        });
+    }
+}
+
+function setupChatbot() {
+    const toggleBtn = document.getElementById('toggleChatBtn');
+    if (toggleBtn) {
+        toggleBtn.onclick = toggleChatbot;
+    }
+    
+    const closeBtn = document.getElementById('closeChatBtn');
+    if (closeBtn) {
+        closeBtn.onclick = toggleChatbot;
+    }
+    
+    const sendBtn = document.getElementById('sendChatBtn');
+    if (sendBtn) {
+        sendBtn.onclick = sendChatMessage;
+    }
+    
+    const chatInput = document.getElementById('chatInput');
+    if (chatInput) {
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendChatMessage();
+            }
+        });
+    }
+}
+
+function checkAuth() {
+    const session = storage.get('quickcook_session');
+    if (session) {
+        currentUser = JSON.parse(session);
+        if (!currentUser.character) {
+            showPage('character');
+        } else {
+            showAuthenticatedApp();
+        }
+    } else {
+        showPage('login');
+    }
+}
+
+function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+
+    const users = JSON.parse(storage.get('quickcook_users') || '[]');
+    const user = users.find(u => u.email === email && u.password === btoa(password));
+
+    if (user) {
+        currentUser = user;
+        storage.set('quickcook_session', JSON.stringify(user));
+        
+        if (!user.character) {
+            showPage('character');
+        } else {
+            showAuthenticatedApp();
+        }
+    } else {
+        alert('Email atau password salah!');
+    }
+}
+
+function handleRegister(e) {
+    e.preventDefault();
+    const name = document.getElementById('regName').value;
+    const email = document.getElementById('regEmail').value;
+    const password = document.getElementById('regPassword').value;
+    const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+    if (password !== confirmPassword) {
+        alert('Password tidak cocok!');
+        return;
+    }
+
+    const users = JSON.parse(storage.get('quickcook_users') || '[]');
+    
+    if (users.find(u => u.email === email)) {
+        alert('Email sudah terdaftar!');
+        return;
+    }
+
+    const newUser = {
+        id: Date.now(),
+        name,
+        email,
+        password: btoa(password),
+        favorites: [],
+        history: [],
+        preferences: {
+            skill: 'pemula',
+            diet: 'normal'
+        }
+    };
+
+    users.push(newUser);
+    storage.set('quickcook_users', JSON.stringify(users));
+    
+    alert('Registrasi berhasil! Silakan login.');
+    showPage('login');
+}
+
+function logout() {
+    storage.remove('quickcook_session');
+    currentUser = null;
+    document.getElementById('mainNav').style.display = 'none';
+    showPage('login');
+}
+
+function showAuthenticatedApp() {
+    document.getElementById('mainNav').style.display = 'block';
+    showPage('home');
+    loadUserProfile();
+}
+
+function selectCharacter(character, element) {
+    selectedCharacter = character;
+    document.querySelectorAll('.character-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    element.classList.add('selected');
+}
+
+function completeCharacterSelection() {
+    if (!selectedCharacter) {
+        alert('Pilih karakter terlebih dahulu!');
+        return;
+    }
+    
+    currentUser.character = selectedCharacter;
+    const users = JSON.parse(storage.get('quickcook_users') || '[]');
+    const index = users.findIndex(u => u.id === currentUser.id);
+    if (index !== -1) {
+        users[index] = currentUser;
+        storage.set('quickcook_users', JSON.stringify(users));
+        storage.set('quickcook_session', JSON.stringify(currentUser));
+    }
+    
+    showAuthenticatedApp();
+}
+
+function showPage(pageName) {
+    document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+    });
+    
+    const pageMap = {
+        'login': 'loginPage',
+        'register': 'registerPage',
+        'character': 'characterPage',
+        'home': 'homePage',
+        'explore': 'explorePage',
+        'favorites': 'favoritesPage',
+        'profile': 'profilePage',
+        'cooking': 'cookingPage'
+    };
+    
+    const pageId = pageMap[pageName];
+    if (pageId) {
+        document.getElementById(pageId).classList.add('active');
+        
+        setTimeout(() => {
+            if (pageName === 'home') loadPopularRecipes();
+            if (pageName === 'explore') loadExploreRecipes();
+            if (pageName === 'favorites') loadFavorites();
+            if (pageName === 'profile') loadUserProfile();
+        }, 100);
+    }
+}
+
+function loadPopularRecipes() {
+    const container = document.getElementById('popularRecipes');
+    if (container) {
+        // Jika ada pencarian aktif, tampilkan hasil pencarian
+        if (selectedIngredients.length > 0) {
+            renderSearchResults();
+        } else {
+            // Default: tampilkan 4 resep populer
+            container.innerHTML = recipes.slice(0, 4).map(recipe => createRecipeCard(recipe)).join('');
+            setupRecipeCardListeners();
+        }
+    }
+}
+
+function loadExploreRecipes() {
+    const container = document.getElementById('exploreRecipes');
+    if (container) {
+        container.innerHTML = filteredRecipes.map(recipe => createRecipeCard(recipe)).join('');
+        setupRecipeCardListeners();
+    }
+}
+
+function setupRecipeCardListeners() {
+    document.querySelectorAll('.favorite-btn').forEach(btn => {
+        btn.onclick = function() {
+            toggleFavorite(parseInt(this.getAttribute('data-recipe-id')));
+        };
+    });
+    
+    document.querySelectorAll('.view-recipe-btn').forEach(btn => {
+        btn.onclick = function() {
+            showRecipeDetail(parseInt(this.getAttribute('data-recipe-id')));
+        };
+    });
+}
+
+function createRecipeCard(recipe) {
+    const isFavorite = currentUser && currentUser.favorites && currentUser.favorites.includes(recipe.id);
+    return `
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card recipe-card">
+                <img src="${recipe.image}" class="card-img-top" alt="${recipe.name}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title mb-0">${recipe.name}</h5>
+                        <i class="bi bi-heart-fill favorite-btn ${isFavorite ? 'active' : ''}" 
+                           data-recipe-id="${recipe.id}"></i>
+                    </div>
+                    <div class="recipe-meta">
+                        <span><i class="bi bi-clock"></i> ${recipe.time} min</span>
+                        <span><i class="bi bi-star-fill"></i> ${recipe.difficulty}</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm w-100 mt-3 view-recipe-btn" data-recipe-id="${recipe.id}">
+                        Lihat Resep
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function showRecipeDetail(recipeId) {
+    const recipe = recipes.find(r => r.id === recipeId);
+    if (!recipe) return;
+    
+    currentRecipe = recipe;
+    
+    document.getElementById('recipeTitle').textContent = recipe.name;
+    document.getElementById('recipeDetail').innerHTML = `
+        <img src="${recipe.image}" class="img-fluid rounded mb-3" alt="${recipe.name}">
+        <div class="recipe-meta mb-3">
+            <span class="badge bg-primary">${recipe.category}</span>
+            <span class="badge bg-success">${recipe.time} menit</span>
+            <span class="badge bg-info">${recipe.difficulty}</span>
+            <span class="badge bg-warning">${recipe.country}</span>
+        </div>
+        <h5>Bahan-bahan:</h5>
+        <ul>
+            ${recipe.ingredients.map(ing => `<li>${ing}</li>`).join('')}
+        </ul>
+        <h5>Langkah-langkah:</h5>
+        <ol>
+            ${recipe.steps.map(step => `<li>${step}</li>`).join('')}
+        </ol>
+        <h5>Informasi Nutrisi:</h5>
+        <div class="row text-center">
+            <div class="col-3">
+                <div class="p-2 bg-light rounded">
+                    <strong>${recipe.nutrition.calories}</strong><br>
+                    <small>Kalori</small>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="p-2 bg-light rounded">
+                    <strong>${recipe.nutrition.protein}g</strong><br>
+                    <small>Protein</small>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="p-2 bg-light rounded">
+                    <strong>${recipe.nutrition.carbs}g</strong><br>
+                    <small>Karbohidrat</small>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="p-2 bg-light rounded">
+                    <strong>${recipe.nutrition.fat}g</strong><br>
+                    <small>Lemak</small>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    const modal = new bootstrap.Modal(document.getElementById('recipeModal'));
+    modal.show();
+    
+    setTimeout(() => {
+        const startBtn = document.getElementById('startCookingBtn');
+        if (startBtn) {
+            startBtn.onclick = startCooking;
+        }
+    }, 300);
+}
+
+function startCooking() {
+    if (!currentRecipe) return;
+    
+    currentStep = 0;
+    const modal = bootstrap.Modal.getInstance(document.getElementById('recipeModal'));
+    if (modal) modal.hide();
+    
+    showPage('cooking');
+    displayCookingSteps();
+    updateCharacterGuide();
+    
+    setTimeout(() => {
+        const nextBtn = document.getElementById('nextStepBtn');
+        if (nextBtn) {
+            nextBtn.onclick = nextStep;
+        }
+        
+        const exitBtn = document.getElementById('exitCookingBtn');
+        if (exitBtn) {
+            exitBtn.onclick = exitCooking;
+        }
+    }, 300);
+    
+    if (currentUser) {
+        if (!currentUser.history) currentUser.history = [];
+        currentUser.history.push({
+            recipeId: currentRecipe.id,
+            recipeName: currentRecipe.name,
+            date: new Date().toISOString()
+        });
+        updateUserData();
+    }
+}
+
+function displayCookingSteps() {
+    document.getElementById('cookingRecipeTitle').textContent = currentRecipe.name;
+    const stepsContainer = document.getElementById('cookingSteps');
+    
+    stepsContainer.innerHTML = currentRecipe.steps.map((step, index) => `
+        <div class="step-card ${index === currentStep ? 'active' : ''}" id="step-${index}">
+            <h5>Langkah ${index + 1}</h5>
+            <p>${step}</p>
+            ${index === currentStep ? '<div class="badge bg-success">Sedang Dikerjakan</div>' : ''}
+            ${index < currentStep ? '<div class="badge bg-secondary">Selesai</div>' : ''}
+        </div>
+    `).join('');
+}
+
+function updateCharacterGuide() {
+    const characterIcons = {
+        'chef-male': '👨‍🍳',
+        'chef-female': '👩‍🍳',
+        'chef-casual': '🧑‍🍳'
+    };
+    
+    const characterMessages = {
+        'chef-male': [
+            'Mari kita mulai dengan langkah pertama.',
+            'Perhatikan teknik yang benar.',
+            'Lanjutkan ke tahap berikutnya.',
+            'Hampir selesai, tetap fokus.',
+            'Masakan Anda sudah siap!'
+        ],
+        'chef-female': [
+            'Yuk mulai memasak! 😊',
+            'Kamu pasti bisa!',
+            'Bagus! Lanjut ya~',
+            'Wah, hampir selesai nih!',
+            'Selamat! Masakanmu jadi! 🎉'
+        ],
+        'chef-casual': [
+            'Oke, gas langsung!',
+            'Santai aja ya!',
+            'Lanjut bro/sis!',
+            'Dikit lagi kelar!',
+            'Mantap, udah jadi!'
+        ]
+    };
+    
+    const character = currentUser.character || 'chef-male';
+    document.getElementById('characterGuide').textContent = characterIcons[character];
+    
+    const messages = characterMessages[character];
+    const messageIndex = Math.min(currentStep, messages.length - 1);
+    document.getElementById('characterMessage').textContent = messages[messageIndex];
+}
+
+function nextStep() {
+    if (currentStep < currentRecipe.steps.length - 1) {
+        currentStep++;
+        displayCookingSteps();
+        updateCharacterGuide();
+    } else {
+        alert('Selamat! Anda telah menyelesaikan resep ini! 🎉');
+        exitCooking();
+    }
+}
+
+function exitCooking() {
+    showPage('home');
+    currentRecipe = null;
+    currentStep = 0;
+}
+
+function searchByIngredients() {
+    const input = document.getElementById('ingredientInput');
+    const value = input.value.trim();
+    if (!value) return;
+    
+    const ingredients = value.split(',').map(i => i.trim().toLowerCase());
+    selectedIngredients = [...new Set([...selectedIngredients, ...ingredients])];
+    
+    displayIngredientTags();
+    filterRecipesByIngredients();
+    
+    input.value = '';
+}
+
+function displayIngredientTags() {
+    const container = document.getElementById('ingredientTags');
+    if (container) {
+        container.innerHTML = selectedIngredients.map(ing => `
+            <span class="ingredient-tag">
+                ${ing} <i class="bi bi-x remove-ingredient" data-ingredient="${ing}" style="cursor:pointer;"></i>
+            </span>
+        `).join('');
+        
+        document.querySelectorAll('.remove-ingredient').forEach(btn => {
+            btn.onclick = function() {
+                removeIngredient(this.getAttribute('data-ingredient'));
+            };
+        });
+    }
+}
+
+function removeIngredient(ingredient) {
+    selectedIngredients = selectedIngredients.filter(i => i !== ingredient);
+    displayIngredientTags();
+    
+    // Jika semua bahan dihapus, reset ke resep populer
+    if (selectedIngredients.length === 0) {
+        filteredRecipes = [...recipes];
+        loadPopularRecipes();
+    } else {
+        filterRecipesByIngredients();
+    }
+}
+
+function filterRecipesByIngredients() {
+    if (selectedIngredients.length === 0) {
+        filteredRecipes = [...recipes];
+    } else {
+        // Filter resep berdasarkan bahan + hitung skor kecocokan
+        filteredRecipes = recipes
+            .map(recipe => {
+                const matchCount = recipe.ingredients.filter(ing => 
+                    selectedIngredients.some(selected => ing.toLowerCase().includes(selected))
+                ).length;
+                return { ...recipe, matchScore: matchCount };
+            })
+            .filter(recipe => recipe.matchScore > 0)
+            .sort((a, b) => b.matchScore - a.matchScore); // Sort: paling cocok duluan
+    }
+    
+    // Render hasil pencarian DINAMIS (bukan default 4 resep)
+    renderSearchResults();
+}
+
+function renderSearchResults() {
+    const container = document.getElementById('popularRecipes');
+    if (!container) return;
+    
+    if (filteredRecipes.length === 0) {
+        container.innerHTML = `
+            <div class="col-12">
+                <div class="alert alert-warning text-center">
+                    <i class="bi bi-exclamation-triangle"></i> 
+                    Tidak ada resep yang cocok dengan bahan: <strong>${selectedIngredients.join(', ')}</strong>
+                </div>
+            </div>
+        `;
+        return;
+    }
+    
+    // Tampilkan SEMUA hasil pencarian (bukan slice 4)
+    container.innerHTML = filteredRecipes.map(recipe => createRecipeCard(recipe)).join('');
+    setupRecipeCardListeners();
+}
+
+function applyFilters() {
+    const category = document.getElementById('filterCategory').value;
+    const time = document.getElementById('filterTime').value;
+    const difficulty = document.getElementById('filterDifficulty').value;
+    const country = document.getElementById('filterCountry').value;
+    
+    filteredRecipes = recipes.filter(recipe => {
+        let match = true;
+        
+        if (category && recipe.category !== category) match = false;
+        if (difficulty && recipe.difficulty !== difficulty) match = false;
+        if (country && recipe.country !== country) match = false;
+        
+        if (time === 'quick' && recipe.time >= 30) match = false;
+        if (time === 'medium' && (recipe.time < 30 || recipe.time > 60)) match = false;
+        if (time === 'long' && recipe.time <= 60) match = false;
+        
+        return match;
+    });
+    
+    loadExploreRecipes();
+}
+
+function toggleFavorite(recipeId) {
+    if (!currentUser) return;
+    
+    if (!currentUser.favorites) currentUser.favorites = [];
+    
+    const index = currentUser.favorites.indexOf(recipeId);
+    if (index > -1) {
+        currentUser.favorites.splice(index, 1);
+    } else {
+        currentUser.favorites.push(recipeId);
+    }
+    
+    updateUserData();
+    loadPopularRecipes();
+    loadExploreRecipes();
+    loadFavorites();
+}
+
+function loadFavorites() {
+    const container = document.getElementById('favoriteRecipes');
+    if (!container) return;
+    
+    if (!currentUser || !currentUser.favorites || currentUser.favorites.length === 0) {
+        container.innerHTML = '<div class="col-12"><p class="text-center text-muted">Belum ada resep favorit</p></div>';
+    } else {
+        const favoriteRecipes = recipes.filter(r => currentUser.favorites.includes(r.id));
+        container.innerHTML = favoriteRecipes.map(recipe => createRecipeCard(recipe)).join('');
+        setupRecipeCardListeners();
+    }
+}
+
+function loadUserProfile() {
+    if (!currentUser) return;
+    
+    const profileName = document.getElementById('profileName');
+    const profileEmail = document.getElementById('profileEmail');
+    
+    if (profileName) profileName.textContent = currentUser.name;
+    if (profileEmail) profileEmail.textContent = currentUser.email;
+    
+    if (currentUser.preferences) {
+        const skillLevel = document.getElementById('skillLevel');
+        const dietPreference = document.getElementById('dietPreference');
+        
+        if (skillLevel) skillLevel.value = currentUser.preferences.skill || 'pemula';
+        if (dietPreference) dietPreference.value = currentUser.preferences.diet || 'normal';
+    }
+    
+    if (currentUser.character) {
+        const profileCharacter = document.getElementById('profileCharacter');
+        if (profileCharacter) profileCharacter.value = currentUser.character;
+    }
+    
+    const historyContainer = document.getElementById('cookingHistory');
+    if (historyContainer) {
+        if (currentUser.history && currentUser.history.length > 0) {
+            historyContainer.innerHTML = currentUser.history.slice(-5).reverse().map(h => `
+                <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded">
+                    <span>${h.recipeName}</span>
+                    <small class="text-muted">${new Date(h.date).toLocaleDateString('id-ID')}</small>
+                </div>
+            `).join('');
+        } else {
+            historyContainer.innerHTML = '<p class="text-muted">Belum ada riwayat memasak</p>';
+        }
+    }
+}
+
+function savePreferences(e) {
+    e.preventDefault();
+    
+    currentUser.preferences = {
+        skill: document.getElementById('skillLevel').value,
+        diet: document.getElementById('dietPreference').value
+    };
+    currentUser.character = document.getElementById('profileCharacter').value;
+    
+    updateUserData();
+    alert('Preferensi berhasil disimpan!');
+}
+
+function updateProfile(e) {
+    e.preventDefault();
+    
+    const newName = document.getElementById('editName').value;
+    const newEmail = document.getElementById('editEmail').value;
+    
+    currentUser.name = newName;
+    currentUser.email = newEmail;
+    
+    updateUserData();
+    loadUserProfile();
+    
+    const modal = bootstrap.Modal.getInstance(document.getElementById('editProfileModal'));
+    if (modal) modal.hide();
+    
+    alert('Profil berhasil diperbarui!');
+}
+
+function updateUserData() {
+    const users = JSON.parse(storage.get('quickcook_users') || '[]');
+    const index = users.findIndex(u => u.id === currentUser.id);
+    
+    if (index !== -1) {
+        users[index] = currentUser;
+        storage.set('quickcook_users', JSON.stringify(users));
+        storage.set('quickcook_session', JSON.stringify(currentUser));
+    }
+}
+
+function toggleChatbot() {
+    const chatWindow = document.getElementById('chatbotWindow');
+    if (chatWindow) {
+        chatWindow.classList.toggle('open');
+    }
+}
+
+function sendChatMessage() {
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    addChatMessage(message, 'user');
+    input.value = '';
+    
+    setTimeout(() => {
+        const response = generateChatResponse(message);
+        addChatMessage(response, 'bot');
+    }, 500);
+}
+
+function addChatMessage(message, sender) {
+    const container = document.getElementById('chatMessages');
+    if (!container) return;
+    
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `chat-message ${sender}`;
+    messageDiv.textContent = message;
+    container.appendChild(messageDiv);
+    container.scrollTop = container.scrollHeight;
+}
+
+function generateChatResponse(message) {
+    const msg = message.toLowerCase();
+    
+    if (msg.includes('resep') || msg.includes('masak')) {
+        return 'Kamu bisa mencari resep dengan memasukkan bahan yang kamu punya di halaman utama, atau eksplorasi berbagai resep di menu Eksplorasi!';
+    }
+    if (msg.includes('bahan') || msg.includes('ingredient')) {
+        return 'Masukkan minimal 1 bahan pokok dan 2 bahan habis pakai di search box untuk mendapatkan rekomendasi resep!';
+    }
+    if (msg.includes('karakter') || msg.includes('chef')) {
+        return 'Kamu bisa mengganti karakter pemandu memasak di halaman Profil. Ada 3 pilihan: Chef Profesional, Chef Ramah, dan Chef Santai!';
+    }
+    if (msg.includes('favorit')) {
+        return 'Klik ikon hati pada resep untuk menambahkannya ke favorit. Kamu bisa lihat semua favoritmu di menu Favorit!';
+    }
+    if (msg.includes('tips')) {
+        return 'Gunakan mode memasak interaktif untuk mendapat panduan langkah demi langkah dengan tips dari karakter pemandu!';
+    }
+    
+    return 'Maaf, saya belum mengerti pertanyaan itu. Coba tanya tentang resep, bahan, karakter, atau fitur lainnya!';
+}
+</script>
+</body>
+</html>
